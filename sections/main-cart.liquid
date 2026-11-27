@@ -1,75 +1,147 @@
-<section class="section-main-cart">
+<section class="section-main-cart" id="MainCartSection">
   <div class="container cart-page-container">
-    <h1 class="cart-page-title">Your Shopping Bag</h1>
-
-    <div class="cart-page-layout">
-      <div class="cart-page-items">
-        {%- if cart.item_count > 0 -%}
-          <table class="cart-items-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {%- for item in cart.items -%}
-                <tr>
-                  <td class="cart-item-info">
-                    <img src="{{ item.image | image_url: width: 120 }}" alt="{{ item.title | escape }}" width="80" height="90">
-                    <div>
-                      <a href="{{ item.url }}" class="cart-item-title">{{ item.product.title }}</a>
-                      <p class="cart-item-variant">{{ item.variant.title }}</p>
-                      <p class="cart-item-price">{{ item.final_price | money }}</p>
-                    </div>
-                  </td>
-                  <td>
-                    <span>{{ item.quantity }}</span>
-                  </td>
-                  <td>
-                    <strong>{{ item.final_line_price | money }}</strong>
-                  </td>
-                </tr>
-              {%- endfor -%}
-            </tbody>
-          </table>
-        {%- else -%}
-          <div class="cart-empty-message">
-            <p>Your bag is currently empty.</p>
-            <a href="{{ routes.root_url }}" class="btn btn--primary">Discover VIMI Hoodies</a>
-          </div>
-        {%- endif -%}
-      </div>
-
-      <div class="cart-page-summary">
-        <h3 class="summary-title">Order Summary</h3>
-        <div class="summary-row">
-          <span>Subtotal</span>
-          <span>{{ cart.total_price | money }}</span>
-        </div>
-        <div class="summary-row">
-          <span>Shipping (Pan-India)</span>
-          <span class="text-green">FREE on orders > ₹999</span>
-        </div>
-        <div class="summary-row total-row">
-          <strong>Estimated Total</strong>
-          <strong>{{ cart.total_price | money }}</strong>
-        </div>
-        <p class="summary-note">Inclusive of GST taxes. Calculated at checkout.</p>
-        
-        <form action="{{ routes.cart_url }}" method="post">
-          <button type="submit" name="checkout" class="btn btn--primary btn--full">
-            Proceed to Checkout
-          </button>
-        </form>
-
-        <div class="cart-page-trust">
-          <p>✓ Cash on Delivery (COD) Available</p>
-          <p>✓ 100% Secure Checkout via UPI, Cards, NetBanking</p>
-        </div>
-      </div>
+    <div class="cart-header">
+      <span class="section-header__tag"><span>ViMi SYNDICATE BAG</span></span>
+      <h1 class="cart-page-title">YOUR SHOPPING BAG</h1>
+      <p class="cart-page-subtitle">Zero-shrink 450 GSM French Terry hoodies with door-to-door express dispatch.</p>
     </div>
+
+    {%- if cart.item_count > 0 -%}
+      <div class="cart-page-layout">
+        
+        <!-- Left: Cart Items List -->
+        <div class="cart-page-items">
+          <form action="{{ routes.cart_url }}" method="post" id="CartPageForm">
+            <div class="cart-items-table-header">
+              <span class="col-head col-prod">Product</span>
+              <span class="col-head col-qty">Quantity</span>
+              <span class="col-head col-total">Total</span>
+            </div>
+
+            <div class="cart-items-list">
+              {%- for item in cart.items -%}
+                <div class="cart-item-row" data-item-key="{{ item.key }}">
+                  <div class="cart-item-media">
+                    {%- if item.image -%}
+                      <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}" class="cart-item-img" width="90" height="110">
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'cart-item-img placeholder-svg' }}
+                    {%- endif -%}
+                  </div>
+
+                  <div class="cart-item-details">
+                    <a href="{{ item.url }}" class="cart-item-title">{{ item.product.title }}</a>
+                    {%- unless item.product.has_only_default_variant -%}
+                      <span class="cart-item-variant">{{ item.variant.title }}</span>
+                    {%- endunless -%}
+                    <span class="cart-item-unit-price">{{ item.final_price | money }}</span>
+
+                    <!-- Mobile Quantity Row -->
+                    <div class="cart-item-mobile-actions">
+                      <div class="cart-qty-stepper">
+                        <button type="submit" name="updates[]" value="{{ item.quantity | minus: 1 }}" class="cart-qty-btn" aria-label="Decrease quantity">−</button>
+                        <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" class="cart-qty-input" readonly>
+                        <button type="submit" name="updates[]" value="{{ item.quantity | plus: 1 }}" class="cart-qty-btn" aria-label="Increase quantity">+</button>
+                      </div>
+                      <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" class="cart-item-remove-link">Remove</a>
+                    </div>
+                  </div>
+
+                  <div class="cart-item-qty-col">
+                    <div class="cart-qty-stepper">
+                      <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" class="cart-qty-btn" aria-label="Decrease quantity">−</a>
+                      <span class="cart-qty-val">{{ item.quantity }}</span>
+                      <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" class="cart-qty-btn" aria-label="Increase quantity">+</a>
+                    </div>
+                    <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" class="cart-item-remove-link">Remove</a>
+                  </div>
+
+                  <div class="cart-item-total-col">
+                    <span class="cart-item-line-price">{{ item.final_line_price | money }}</span>
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          </form>
+
+          <div class="cart-page-actions">
+            <a href="{{ routes.all_products_collection_url }}" class="btn btn--outline btn--sm">
+              ← Continue Shopping
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary Sidebar -->
+        <div class="cart-page-summary">
+          <div class="summary-card">
+            <h3 class="summary-title">ORDER SUMMARY</h3>
+            
+            <div class="summary-row">
+              <span class="summary-label">Subtotal ({{ cart.item_count }} {{ cart.item_count | pluralize: 'item', 'items' }})</span>
+              <span class="summary-val">{{ cart.total_price | money }}</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="summary-label">Shipping (Pan-India)</span>
+              {%- if cart.total_price >= 99900 -%}
+                <span class="summary-val text-green font-bold">FREE</span>
+              {%- else -%}
+                <span class="summary-val">₹99</span>
+              {%- endif -%}
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row total-row">
+              <span class="total-label">Estimated Total</span>
+              <span class="total-val">{{ cart.total_price | money }}</span>
+            </div>
+            
+            <p class="summary-tax-note">Inclusive of all Indian taxes (GST). Shipping calculated at checkout.</p>
+            
+            <form action="{{ routes.cart_url }}" method="post">
+              <button type="submit" name="checkout" class="btn btn--primary btn--full btn-cart-checkout">
+                <span>PROCEED TO CHECKOUT →</span>
+              </button>
+            </form>
+
+            <div class="cart-page-trust">
+              <div class="trust-item">
+                <span>🚚</span>
+                <div>
+                  <strong>Pan-India Express Dispatch</strong>
+                  <span>Delivered via BlueDart / Delhivery in 2–4 business days.</span>
+                </div>
+              </div>
+              <div class="trust-item">
+                <span>💵</span>
+                <div>
+                  <strong>Cash on Delivery (COD) Supported</strong>
+                  <span>Pay on doorstep via Cash or any UPI App (GPay/PhonePe).</span>
+                </div>
+              </div>
+              <div class="trust-item">
+                <span>🔄</span>
+                <div>
+                  <strong>7-Day Doorstep Size Exchange</strong>
+                  <span>Zero-hassle reverse pickup from your doorstep.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    {%- else -%}
+      <div class="cart-empty-state">
+        <div class="empty-icon">🛍️</div>
+        <h2>YOUR SHOPPING BAG IS EMPTY</h2>
+        <p>Explore our limited-run 450 GSM French Terry hoodies and claim your Syndicate grail.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--lg">
+          <span>EXPLORE CATALOG →</span>
+        </a>
+      </div>
+    {%- endif -%}
   </div>
 </section>
 

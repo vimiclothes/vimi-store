@@ -1,12 +1,10 @@
 /**
- * ViMi AJAX CART DRAWER
- * Full support for both live Shopify AJAX endpoints & demo mode preview.
+ * ViMi LUXURY AJAX CART DRAWER
+ * Directly synchronized with Shopify's native Cart AJAX API (/cart.js, /cart/add.js, /cart/change.js)
  */
 
 (function () {
   const FREE_SHIPPING_THRESHOLD = 999; // ₹999 for free delivery in India
-
-  let demoCartItems = [];
 
   const cartDrawer = document.getElementById('CartDrawer');
   const cartTrigger = document.getElementById('CartTrigger');
@@ -24,6 +22,7 @@
   const shippingFillEl = document.getElementById('ShippingBarFill');
 
   function openCart() {
+    refreshCart();
     if (cartDrawer) {
       cartDrawer.classList.add('is-open');
       document.body.style.overflow = 'hidden';
@@ -37,7 +36,13 @@
     }
   }
 
-  if (cartTrigger) cartTrigger.addEventListener('click', openCart);
+  if (cartTrigger) {
+    cartTrigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      openCart();
+    });
+  }
+
   cartCloseTriggers.forEach(el => el.addEventListener('click', closeCart));
 
   // Update Free Shipping Progress Bar
@@ -55,8 +60,10 @@
   }
 
   // Render Cart Items
-  function renderCart(items, totalAmountRupees) {
-    const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  function renderCart(cartData) {
+    const items = cartData.items || [];
+    const totalCount = cartData.item_count || 0;
+    const totalAmountRupees = Math.round((cartData.total_price || 0) / 100);
 
     cartCountBadges.forEach(badge => {
       if (badge) badge.textContent = totalCount;
@@ -82,20 +89,25 @@
 
     if (cartList) {
       cartList.innerHTML = items.map((item, index) => {
-        const imgPath = item.image || '';
+        const imgPath = item.image || item.featured_image?.url || '';
+        const itemPriceRs = Math.round(item.final_price / 100);
+        const itemTitle = item.product_title || item.title;
+        const itemVariant = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
+
         return `
-        <div class="drawer-cart-item" data-index="${index}">
+        <div class="drawer-cart-item" data-line="${index + 1}" data-key="${item.key}">
           <div class="drawer-item-img">
-            <img src="${imgPath}" alt="${item.title}" onerror="this.style.display='none';">
+            ${imgPath ? `<img src="${imgPath}" alt="${itemTitle}" width="65" height="80">` : ''}
           </div>
           <div class="drawer-item-details">
-            <div class="drawer-item-title">${item.title}</div>
-            <div class="drawer-item-price">₹${item.price.toLocaleString('en-IN')}</div>
+            <div class="drawer-item-title">${itemTitle}</div>
+            ${itemVariant ? `<div class="drawer-item-variant">${itemVariant}</div>` : ''}
+            <div class="drawer-item-price">₹${itemPriceRs.toLocaleString('en-IN')}</div>
             <div class="drawer-item-qty">
-              <button type="button" class="drawer-qty-btn" data-action="decrease" data-index="${index}">−</button>
+              <button type="button" class="drawer-qty-btn" data-action="decrease" data-key="${item.key}" data-qty="${item.quantity - 1}">−</button>
               <span>${item.quantity}</span>
-              <button type="button" class="drawer-qty-btn" data-action="increase" data-index="${index}">+</button>
-              <button type="button" class="drawer-remove-btn" data-action="remove" data-index="${index}">Remove</button>
+              <button type="button" class="drawer-qty-btn" data-action="increase" data-key="${item.key}" data-qty="${item.quantity + 1}">+</button>
+              <button type="button" class="drawer-remove-btn" data-action="remove" data-key="${item.key}">Remove</button>
             </div>
           </div>
         </div>
@@ -104,83 +116,107 @@
 
       cartList.querySelectorAll('[data-action]').forEach(btn => {
         btn.addEventListener('click', (e) => {
-          const action = e.currentTarget.dataset.action;
-          const idx = parseInt(e.currentTarget.dataset.index);
-          if (action === 'increase') {
-            demoCartItems[idx].quantity += 1;
-          } else if (action === 'decrease') {
-            demoCartItems[idx].quantity -= 1;
-            if (demoCartItems[idx].quantity <= 0) demoCartItems.splice(idx, 1);
-          } else if (action === 'remove') {
-            demoCartItems.splice(idx, 1);
-          }
-          const total = demoCartItems.reduce((sum, it) => sum + (it.price * it.quantity), 0);
-          renderCart(demoCartItems, total);
+          e.preventDefault();
+          const action = btn.dataset.action;
+          const key = btn.dataset.key;
+          let newQty = parseInt(btn.dataset.qty);
+          if (action === 'remove') newQty = 0;
+
+          changeCartItem(key, newQty);
         });
       });
     }
   }
 
-  function addDemoItem(title, price, image = '', qty = 1) {
-    const existing = demoCartItems.find(it => it.title === title);
-    if (existing) {
-      existing.quantity += qty;
-    } else {
-      demoCartItems.push({ title, price, quantity: qty, image });
-    }
-    const total = demoCartItems.reduce((sum, it) => sum + (it.price * it.quantity), 0);
-    renderCart(demoCartItems, total);
-    openCart();
-    if (window.showVimiToast) {
-      window.showVimiToast(`Added "${title}" to your bag!`);
-    }
+  // Fetch current live Shopify Cart
+  function refreshCart() {
+    fetch('/cart.js')
+      .then(res => res.json())
+      .then(cartData => {
+        renderCart(cartData);
+      })
+      .catch(err => {
+        console.error('Error fetching cart:', err);
+      });
   }
 
-  // Public API for theme scripts & Buying Window
+  // Change Item Quantity via Shopify API
+  function changeCartItem(key, quantity) {
+    fetch('/cart/change.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: key, quantity: Math.max(0, quantity) })
+    })
+      .then(res => res.json())
+      .then(cartData => {
+        renderCart(cartData);
+        if (window.location.pathname.includes('/cart')) {
+          window.location.reload();
+        }
+      })
+      .catch(err => {
+        console.error('Error updating cart item:', err);
+      });
+  }
+
+  // Add Item to Cart via Shopify API
+  function addItemToCart(variantId, quantity = 1, productTitle = '') {
+    if (!variantId) {
+      window.location.href = '/collections/all';
+      return;
+    }
+
+    fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: variantId, quantity: quantity })
+    })
+      .then(res => res.json())
+      .then(() => {
+        refreshCart();
+        openCart();
+        if (window.showVimiToast && productTitle) {
+          window.showVimiToast(`Added "${productTitle}" to bag!`);
+        }
+      })
+      .catch(err => {
+        console.error('Error adding item to cart:', err);
+        // Fallback navigate to cart
+        window.location.href = '/cart';
+      });
+  }
+
+  // Global Cart API for other scripts
   window.vimiCartAPI = {
     addItem: function (item) {
-      addDemoItem(item.title, item.price, item.image, item.quantity || 1);
+      addItemToCart(item.id || item.variantId, item.quantity || 1, item.title);
     },
+    refresh: refreshCart,
     open: openCart,
     close: closeCart
   };
 
-  // Handle Quick Add buttons
+  // Listen for all quick-add clicks
   document.addEventListener('click', (e) => {
     const addBtn = e.target.closest('.btn-quick-add');
     if (!addBtn) return;
+    
+    // Don't intercept if inside form submit unless desired
+    if (addBtn.type === 'submit') return;
+
     e.preventDefault();
-
+    const variantId = addBtn.dataset.productId;
     const title = addBtn.dataset.productTitle || 'ViMi Heavyweight Hoodie';
-    const rawPrice = parseInt(addBtn.dataset.productPrice) || 199900;
-    const priceInRupees = rawPrice > 10000 ? Math.round(rawPrice / 100) : rawPrice;
-    const image = addBtn.dataset.productImage || '';
-
-    if (window.Shopify && window.Shopify.routes) {
-      const variantId = addBtn.dataset.productId;
-      fetch('/cart/add.js', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: variantId, quantity: 1 })
-      })
-      .then(res => res.json())
-      .then(() => fetch('/cart.js').then(r => r.json()))
-      .then(cart => {
-        const items = cart.items.map(it => ({
-          title: it.product_title,
-          price: Math.round(it.final_price / 100),
-          quantity: it.quantity,
-          image: it.image
-        }));
-        renderCart(items, Math.round(cart.total_price / 100));
-        openCart();
-      })
-      .catch(() => {
-        addDemoItem(title, priceInRupees, image);
-      });
-    } else {
-      addDemoItem(title, priceInRupees, image);
-    }
+    addItemToCart(variantId, 1, title);
   });
 
+  // On page load: always fetch the real cart so the drawer and header badge are in sync
+  document.addEventListener('DOMContentLoaded', () => {
+    refreshCart();
+  });
+
+  // In case DOM is already loaded
+  if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    refreshCart();
+  }
 })();
