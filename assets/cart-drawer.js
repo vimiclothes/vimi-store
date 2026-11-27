@@ -82,11 +82,11 @@
 
     if (cartList) {
       cartList.innerHTML = items.map((item, index) => {
-        const imgPath = item.image ? (item.image.includes('/') ? item.image : `./assets/hoodies/${item.image}`) : './assets/vimi-hoodie-01.jpg';
+        const imgPath = item.image || '';
         return `
         <div class="drawer-cart-item" data-index="${index}">
           <div class="drawer-item-img">
-            <img src="${imgPath}" alt="${item.title}" onerror="this.src='./assets/vimi-hoodie-01.jpg';">
+            <img src="${imgPath}" alt="${item.title}" onerror="this.style.display='none';">
           </div>
           <div class="drawer-item-details">
             <div class="drawer-item-title">${item.title}</div>
@@ -121,7 +121,7 @@
     }
   }
 
-  function addDemoItem(title, price, image = 'vimi-hoodie-01.jpg', qty = 1) {
+  function addDemoItem(title, price, image = '', qty = 1) {
     const existing = demoCartItems.find(it => it.title === title);
     if (existing) {
       existing.quantity += qty;
@@ -154,7 +154,7 @@
     const title = addBtn.dataset.productTitle || 'ViMi Heavyweight Hoodie';
     const rawPrice = parseInt(addBtn.dataset.productPrice) || 199900;
     const priceInRupees = rawPrice > 10000 ? Math.round(rawPrice / 100) : rawPrice;
-    const image = addBtn.dataset.productImage || 'vimi-hoodie-01.jpg';
+    const image = addBtn.dataset.productImage || '';
 
     if (window.Shopify && window.Shopify.routes) {
       const variantId = addBtn.dataset.productId;

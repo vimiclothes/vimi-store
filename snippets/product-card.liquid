@@ -1,10 +1,12 @@
 {%- comment -%}
-  ViMi Luxury Monochrome Product Card with Buying Window & Quick Add support
+  ViMi Luxury Monochrome Product Card (Live Shopify Product Integration)
+  Clicking card image or title navigates directly to the dedicated Product Page.
 {%- endcomment -%}
 
 {%- liquid
-  assign is_real = false
-  if product and product.title != blank
+  if product == blank
+    assign is_real = false
+  else
     assign is_real = true
     assign card_title = product.title
     assign card_url = product.url
@@ -15,17 +17,12 @@
     if product.compare_at_price > product.price
       assign card_badge = 'SALE'
     endif
-  else
-    assign card_title = demo_title | default: 'ViMi Signature Heavyweight Drop Hoodie'
-    assign card_url = '#buying-window'
-    assign card_price = demo_price | default: 199900
-    assign card_compare = demo_compare | default: 299900
-    assign card_badge = demo_badge | default: 'BESTSELLER'
-    assign demo_img = demo_image | default: 'vimi-hoodie-01.jpg'
+    assign current_variant = product.selected_or_first_available_variant
   endif
 -%}
 
-<div class="product-card" data-product-id="{{ product.id | default: demo_id | default: 'demo' }}">
+{%- if is_real -%}
+<div class="product-card" data-product-id="{{ product.id }}">
   <div class="product-card__media-wrapper">
     {%- if card_badge != blank -%}
       <span class="product-card__badge">{{ card_badge }}</span>
@@ -33,14 +30,10 @@
 
     <a 
       href="{{ card_url }}" 
-      class="product-card__link open-buying-window"
-      data-product-title="{{ card_title | escape }}"
-      data-product-price="{{ card_price }}"
-      data-product-compare="{{ card_compare }}"
-      data-product-badge="{{ card_badge }}"
-      data-product-image="{{ demo_img }}"
+      class="product-card__link"
+      title="{{ card_title | escape }}"
     >
-      {%- if is_real and card_image -%}
+      {%- if card_image -%}
         <img
           src="{{ card_image | image_url: width: 700 }}"
           alt="{{ card_image.alt | default: card_title | escape }}"
@@ -52,16 +45,7 @@
           height="875"
         >
       {%- else -%}
-        <img
-          src="{{ demo_img | asset_url }}"
-          alt="{{ card_title | escape }}"
-          loading="lazy"
-          class="product-card__image"
-          onload="vimiImgLoaded(this);"
-          onerror="this.src='./assets/hoodies/{{ demo_img }}'; if(this.src.indexOf('assets/hoodies')!==-1 && !this.complete) this.src='./assets/{{ demo_img }}'; vimiImgLoaded(this);"
-          width="700"
-          height="875"
-        >
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__image placeholder-svg' }}
       {%- endif -%}
     </a>
 
@@ -70,11 +54,13 @@
       <button 
         type="button" 
         class="btn-quick-buy open-buying-window"
+        data-product-id="{{ current_variant.id | default: product.id }}"
         data-product-title="{{ card_title | escape }}"
-        data-product-price="{{ card_price }}"
-        data-product-compare="{{ card_compare }}"
+        data-product-price="{{ card_price | money_without_currency | remove: ',' }}"
+        data-product-compare="{{ card_compare | money_without_currency | remove: ',' }}"
         data-product-badge="{{ card_badge }}"
-        data-product-image="{{ demo_img }}"
+        data-product-image="{{ card_image | image_url: width: 800 }}"
+        data-product-url="{{ card_url }}"
       >
         <span>⚡ Quick Buy</span>
       </button>
@@ -82,10 +68,10 @@
       <button 
         type="button" 
         class="btn-quick-add" 
+        data-product-id="{{ current_variant.id | default: product.id }}"
         data-product-title="{{ card_title | escape }}" 
-        data-product-price="{{ card_price }}"
-        data-product-image="{{ demo_img }}"
-        data-product-id="{{ product.id | default: demo_id | default: 'demo' }}"
+        data-product-price="{{ card_price | money_without_currency | remove: ',' }}"
+        data-product-image="{{ card_image | image_url: width: 800 }}"
       >
         <span>+ Add to Bag</span>
       </button>
@@ -96,31 +82,36 @@
     <div class="product-card__meta">
       <div class="product-card__rating">
         {% render 'icon-star' %}
-        <span>4.9 (120+ reviews)</span>
+        <span>4.9 (Verified)</span>
       </div>
-      <span class="product-card__fit-tag">450 GSM Oversized</span>
+      <span class="product-card__fit-tag">{{ product.type | default: '450 GSM Oversized' }}</span>
     </div>
 
     <h3 class="product-card__title">
       <a 
         href="{{ card_url }}" 
-        class="open-buying-window"
-        data-product-title="{{ card_title | escape }}"
-        data-product-price="{{ card_price }}"
-        data-product-compare="{{ card_compare }}"
-        data-product-badge="{{ card_badge }}"
-        data-product-image="{{ demo_img }}"
+        title="{{ card_title | escape }}"
       >
         {{ card_title }}
       </a>
     </h3>
 
     <div class="product-card__sizes">
-      <span class="size-pill">S</span>
-      <span class="size-pill">M</span>
-      <span class="size-pill active">L</span>
-      <span class="size-pill">XL</span>
-      <span class="size-pill">XXL</span>
+      {%- if product.has_only_default_variant == false -%}
+        {%- for option in product.options_with_values -%}
+          {%- if option.name == 'Size' or option.name == 'size' -%}
+            {%- for value in option.values -%}
+              <span class="size-pill {% if forloop.index == 3 %}active{% endif %}">{{ value }}</span>
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <span class="size-pill">S</span>
+        <span class="size-pill">M</span>
+        <span class="size-pill active">L</span>
+        <span class="size-pill">XL</span>
+        <span class="size-pill">XXL</span>
+      {%- endif -%}
     </div>
 
     <div class="product-card__bottom">
@@ -128,3 +119,4 @@
     </div>
   </div>
 </div>
+{%- endif -%}

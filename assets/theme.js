@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
     title: 'ViMi Signature Drop-Shoulder Oversized Hoodie',
     price: 1999,
     compare: 2999,
-    image: 'vimi-hoodie-01.jpg',
+    image: '',
     size: 'L',
     quantity: 1
   };
@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentSelectedProduct.title = data.title || 'ViMi Luxury Hoodie';
     currentSelectedProduct.price = data.price || 1999;
     currentSelectedProduct.compare = data.compare || 2999;
-    currentSelectedProduct.image = data.image || 'vimi-hoodie-01.jpg';
+    currentSelectedProduct.image = data.image || '';
     currentSelectedProduct.size = 'L';
     currentSelectedProduct.quantity = 1;
 
@@ -328,13 +328,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const bwWrapper = bwImage.closest('.buying-window-media');
       if (bwWrapper) bwWrapper.classList.remove('vimi-shimmer-off');
       
-      const imgPath = data.image.includes('/') ? data.image : `./assets/hoodies/${data.image}`;
+      const imgPath = data.image || '';
       bwImage.src = imgPath;
       bwImage.onload = function() {
         if (typeof window.vimiImgLoaded === 'function') window.vimiImgLoaded(this);
       };
       bwImage.onerror = function() {
-        this.src = `./assets/${data.image}`;
+        this.style.display = 'none';
         if (typeof window.vimiImgLoaded === 'function') window.vimiImgLoaded(this);
       };
       if (bwImage.complete && bwImage.naturalWidth > 0) {
@@ -374,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
       price: priceInRs,
       compare: compareInRs,
       badge: trigger.dataset.productBadge,
-      image: trigger.dataset.productImage || 'vimi-hoodie-01.jpg'
+      image: trigger.dataset.productImage || ''
     });
   });
 

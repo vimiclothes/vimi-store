@@ -4,20 +4,30 @@
       
       <!-- Visual with callouts -->
       <div class="anatomy-visual-card">
-        <img 
-          src="{{ 'vimi-hoodie-07.jpg' | asset_url }}" 
-          alt="ViMi Hoodie Anatomy" 
-          class="anatomy-visual-img"
-          onerror="this.src='./assets/hoodies/vimi-hoodie-07.jpg'; if(this.src.indexOf('assets/hoodies')!==-1 && !this.complete) this.src='./assets/vimi-hoodie-07.jpg';"
-        >
+        {%- assign anatomy_prod = collections['all'].products.first | default: collections.all.products.first -%}
+        {%- if anatomy_prod and anatomy_prod.featured_image -%}
+          <img 
+            src="{{ anatomy_prod.featured_image | image_url: width: 900 }}" 
+            alt="{{ anatomy_prod.title | escape }}" 
+            class="anatomy-visual-img"
+            onload="vimiImgLoaded(this);"
+            width="900"
+            height="1100"
+          >
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'anatomy-visual-img placeholder-svg' }}
+        {%- endif -%}
+
         <div class="anatomy-badge-float">
           <div>
             <strong>ARCHITECTURAL SPECIFICATION</strong>
             <span>450 GSM FRENCH TERRY • 100% COMBED COTTON</span>
           </div>
-          <button type="button" class="btn btn--primary open-buying-window" data-product-title="ViMi Phantom Black 450 GSM Boxy Cut" data-product-price="1999" data-product-compare="2899" data-product-badge="OVERSIZED" data-product-image="vimi-hoodie-07.jpg" style="padding: 8px 14px; font-size: 0.72rem;">
-            QUICK BUY
-          </button>
+          {%- if anatomy_prod -%}
+            <a href="{{ anatomy_prod.url }}" class="btn btn--primary" style="padding: 8px 14px; font-size: 0.72rem; text-decoration: none;">
+              VIEW PRODUCT
+            </a>
+          {%- endif -%}
         </div>
       </div>
 
@@ -58,7 +68,7 @@
             <span class="point-index">04</span>
             <div>
               <h3 class="point-title">Snug 2x2 Reinforced Ribbing</h3>
-              <p class="point-desc">Wrist cuffs and bottom hem engineered with heavy-gauge ribbed elastane to prevent loose sagging over years of heavy rotation.</p>
+              <p class="point-desc">Engineered with elastane-core rib cuffs and hem to lock warmth inside and prevent sagging even after 50+ washes.</p>
             </div>
           </div>
 
@@ -72,11 +82,6 @@
 {% schema %}
 {
   "name": "Hoodie Anatomy",
-  "settings": [],
-  "presets": [
-    {
-      "name": "Hoodie Anatomy"
-    }
-  ]
+  "settings": []
 }
 {% endschema %}

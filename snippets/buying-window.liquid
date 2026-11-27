@@ -12,18 +12,18 @@
     <div class="buying-window-body">
       <!-- Left: Product Image -->
       <div class="buying-window-media">
-        <div class="buying-window-badge" id="BuyingWindowBadge">BESTSELLER</div>
-        <img src="{{ 'vimi-hoodie-01.jpg' | asset_url }}" alt="ViMi Hoodie" id="BuyingWindowImage" class="buying-window-img" onload="vimiImgLoaded(this);" onerror="vimiImgLoaded(this);">
+        <div class="buying-window-badge" id="BuyingWindowBadge">OVERSIZED</div>
+        <img src="" alt="ViMi Product" id="BuyingWindowImage" class="buying-window-img" onload="vimiImgLoaded(this);" onerror="vimiImgLoaded(this);">
       </div>
 
       <!-- Right: Product Purchase Details -->
       <div class="buying-window-info">
         <div class="buying-window-brand">
           <img src="{{ 'vimi-logo.png' | asset_url }}" alt="ViMi" class="buying-window-logo">
-          <span>PREMIUM STREETWEAR  450 GSM</span>
+          <span>PREMIUM STREETWEAR • 450 GSM</span>
         </div>
 
-        <h2 class="buying-window-title" id="BuyingWindowTitle">ViMi Signature Drop-Shoulder Oversized Hoodie</h2>
+        <h2 class="buying-window-title" id="BuyingWindowTitle">ViMi Signature Heavyweight Hoodie</h2>
 
         <div class="buying-window-rating">
           <div class="stars">★★★★★</div>
@@ -35,7 +35,7 @@
           <span class="buying-window-compare" id="BuyingWindowCompare">₹2,999</span>
           <span class="buying-window-discount" id="BuyingWindowDiscount">33% OFF</span>
         </div>
-        <p class="buying-window-tax-note">Inclusive of all Indian taxes (GST)  Free Shipping > ₹999</p>
+        <p class="buying-window-tax-note">Inclusive of all Indian taxes (GST) • Free Shipping > ₹999</p>
 
         <!-- Size Selection -->
         <div class="buying-window-option">
@@ -59,20 +59,25 @@
             <input type="number" id="BwQtyInput" value="1" min="1" max="10" readonly>
             <button type="button" class="bw-qty-btn" id="BwQtyPlus">+</button>
           </div>
-          <button type="button" class="btn btn--primary bw-add-btn" id="BwAddBagBtn">
-            <span>ADD TO BAG</span>
+
+          <button type="button" class="btn btn--primary bw-add-btn" id="BwAddBtn">
+            <span>+ ADD TO BAG</span>
           </button>
         </div>
 
-        <button type="button" class="btn btn--full bw-buy-now-btn" id="BwBuyNowBtn">
-          <span>⚡ INSTANT CHECKOUT (COD / UPI / CARDS)</span>
+        <button type="button" class="btn btn--secondary btn--full bw-buy-now-btn" id="BwBuyNowBtn">
+          ⚡ 1-CLICK CHECKOUT / COD
         </button>
 
-        <!-- Trust Features -->
-        <div class="buying-window-perks">
-          <div class="bw-perk"><span>🚚</span> <span>Pan-India 2-4 Days Express Shipping</span></div>
-          <div class="bw-perk"><span>💵</span> <span>Cash on Delivery (COD) Available</span></div>
-          <div class="bw-perk"><span>🔄</span> <span>7-Day Hassle-Free Doorstep Exchange</span></div>
+        <a href="#" id="BwFullDetailsLink" class="btn btn--outline btn--full" style="margin-top: 8px; text-align: center; text-decoration: none; font-size: 0.8rem;">
+          VIEW FULL PRODUCT DETAILS →
+        </a>
+
+        <!-- Fast Assurances -->
+        <div class="buying-window-assurances">
+          <span>🇮🇳 100% Indian Terry</span>
+          <span>⚡ 24h Express Dispatch</span>
+          <span>🔄 7-Day Doorstep Exchange</span>
         </div>
       </div>
     </div>

@@ -1,3 +1,8 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_media = current_variant.featured_media | default: product.featured_media
+-%}
+
 <section class="section-main-product" id="MainProductSection">
   <div class="container product-page-container">
     
@@ -5,33 +10,33 @@
     <div class="product-gallery">
       <div class="gallery-main-image">
         {%- if product.featured_image -%}
-          <img src="{{ product.featured_image | image_url: width: 1000 }}" alt="{{ product.title | escape }}" id="ProductMainImage" class="main-img">
+          <img 
+            src="{{ featured_media | image_url: width: 1200 }}" 
+            alt="{{ featured_media.alt | default: product.title | escape }}" 
+            id="ProductMainImage" 
+            class="main-img"
+            width="1200"
+            height="1500"
+          >
         {%- else -%}
-          <!-- SVG Demo Hoodie visual for preview -->
-          <div class="demo-hoodie-stage">
-            <svg viewBox="0 0 500 580" fill="none" xmlns="http://www.w3.org/2000/svg" class="stage-svg">
-              <rect width="500" height="580" rx="20" fill="#141414"/>
-              <circle cx="250" cy="270" r="190" fill="#3b82f6" fill-opacity="0.1" filter="blur(50px)"/>
-              <!-- Large detailed hoodie artwork -->
-              <g id="demoHoodieArtwork">
-                <path d="M140 160 L360 160 L380 470 L120 470 Z" fill="#181818" stroke="#333" stroke-width="2"/>
-                <rect x="115" y="470" width="270" height="35" rx="4" fill="#0d0d0d" stroke="#252525"/>
-                <path d="M140 160 L40 310 L85 340 L165 220 Z" fill="#181818" stroke="#292929"/>
-                <rect x="35" y="310" width="52" height="28" rx="4" transform="rotate(-30 40 310)" fill="#0d0d0d"/>
-                <path d="M360 160 L460 310 L415 340 L335 220 Z" fill="#181818" stroke="#292929"/>
-                <rect x="415" y="332" width="52" height="28" rx="4" transform="rotate(30 415 332)" fill="#0d0d0d"/>
-                <path d="M165 330 L335 330 L355 450 L145 450 Z" fill="#121212" stroke="#282828" stroke-width="1.5" rx="8"/>
-                <path d="M170 165 C150 90, 190 40, 250 40 C310 40, 350 90, 330 165 C305 190, 195 190, 170 165 Z" fill="#181818" stroke="#383838" stroke-width="2"/>
-                <ellipse cx="250" cy="125" rx="46" ry="50" fill="#070707"/>
-                <path d="M230 165 Q225 240, 230 270" stroke="#f0f0f0" stroke-width="4" stroke-linecap="round"/>
-                <path d="M270 165 Q275 240, 270 270" stroke="#f0f0f0" stroke-width="4" stroke-linecap="round"/>
-                <text x="250" y="245" text-anchor="middle" fill="#ffffff" font-family="'Syne', sans-serif" font-weight="800" font-size="28" letter-spacing="6">VIMI</text>
-                <text x="250" y="268" text-anchor="middle" fill="#888888" font-family="sans-serif" font-size="10" letter-spacing="3">HEAVYWEIGHT 450 GSM</text>
-              </g>
-            </svg>
-          </div>
+          {{ 'product-1' | placeholder_svg_tag: 'main-img placeholder-svg' }}
         {%- endif -%}
       </div>
+
+      {%- if product.images.size > 1 -%}
+        <div class="gallery-thumbnails" style="display: flex; gap: 10px; margin-top: 14px; overflow-x: auto; padding-bottom: 6px;">
+          {%- for image in product.images -%}
+            <button 
+              type="button" 
+              class="gallery-thumb-btn {% if forloop.first %}active{% endif %}"
+              style="border: 1px solid #333; background: #111; border-radius: 6px; padding: 0; cursor: pointer; flex-shrink: 0; overflow: hidden; width: 68px; height: 85px;"
+              onclick="document.getElementById('ProductMainImage').src='{{ image | image_url: width: 1200 }}'; document.querySelectorAll('.gallery-thumb-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');"
+            >
+              <img src="{{ image | image_url: width: 150 }}" alt="{{ product.title | escape }}" style="width: 100%; height: 100%; object-fit: cover;">
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
     </div>
 
     <!-- Product Purchasing Info -->
@@ -39,11 +44,11 @@
       
       <div class="product-info__badge-row">
         <span class="badge-tag">HEAVYWEIGHT FRENCH TERRY</span>
-        <span class="badge-stock">⚡ High Demand • Limited Stock</span>
+        <span class="badge-stock">⚡ High Demand • Limited Syndicate Drop</span>
       </div>
 
       <h1 class="product-info__title">
-        {{ product.title | default: "VIMI Signature Oversized Heavyweight Hoodie" }}
+        {{ product.title }}
       </h1>
 
       <div class="product-info__rating-row">
@@ -54,15 +59,11 @@
           {% render 'icon-star' %}
           {% render 'icon-star' %}
         </div>
-        <span class="rating-text">4.9 / 5.0 (248 Verified Buyer Reviews)</span>
+        <span class="rating-text">4.9 / 5.0 (248 Verified Reviews)</span>
       </div>
 
       <div class="product-info__price-box">
-        {%- if product -%}
-          {% render 'price', product: product %}
-        {%- else -%}
-          {% render 'price', price: 199900, compare_at_price: 299900 %}
-        {%- endif -%}
+        {% render 'price', product: product %}
         <span class="tax-tag">Inclusive of all Indian taxes (GST)</span>
       </div>
 
@@ -70,50 +71,87 @@
       <div class="product-info__option-group">
         <div class="option-header">
           <label class="option-label">Select Size (Oversized Boxy Fit):</label>
-          <button type="button" class="btn-text-link" onclick="alert('VIMI SIZE CHART (INCHES):\n\nS: Chest 42 | Length 27\nM: Chest 44 | Length 28\nL: Chest 46 | Length 29\nXL: Chest 48 | Length 30\nXXL: Chest 50 | Length 31\n\n*Note: Fits naturally oversized. Order your normal size for street style or size down for regular fit.');">
+          <button type="button" class="btn-text-link" onclick="alert('ViMi SIZE GUIDE (INCHES):\n\nS: Chest 42 | Length 27\nM: Chest 44 | Length 28\nL: Chest 46 | Length 29\nXL: Chest 48 | Length 30\nXXL: Chest 50 | Length 31\n\n*Note: Naturally oversized drop shoulders. Choose your regular size.');">
             📏 Size Guide
           </button>
         </div>
+        
         <div class="size-swatches" id="SizeSwatches">
-          <button type="button" class="size-btn">S (38-40")</button>
-          <button type="button" class="size-btn">M (40-42")</button>
-          <button type="button" class="size-btn active">L (42-44")</button>
-          <button type="button" class="size-btn">XL (44-46")</button>
-          <button type="button" class="size-btn">XXL (46-48")</button>
+          {%- if product.has_only_default_variant == false -%}
+            {%- for variant in product.variants -%}
+              <button 
+                type="button" 
+                class="size-btn {% if variant == current_variant %}active{% endif %}"
+                data-variant-id="{{ variant.id }}"
+                data-variant-price="{{ variant.price | money }}"
+                data-variant-compare="{{ variant.compare_at_price | money }}"
+                onclick="document.getElementById('ProductVariantId').value='{{ variant.id }}'; document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');"
+              >
+                {{ variant.title }}
+              </button>
+            {%- endfor -%}
+          {%- else -%}
+            <button type="button" class="size-btn">S (38-40")</button>
+            <button type="button" class="size-btn">M (40-42")</button>
+            <button type="button" class="size-btn active">L (42-44")</button>
+            <button type="button" class="size-btn">XL (44-46")</button>
+            <button type="button" class="size-btn">XXL (46-48")</button>
+          {%- endif -%}
         </div>
       </div>
 
-      <!-- Quantity + Add to Cart Form -->
-      <form method="post" action="{{ routes.cart_add_url }}" class="product-form" id="AddToCartForm">
-        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id | default: '1' }}">
+      <!-- Add to Cart Form -->
+      {% form 'product', product, id: 'AddToCartForm', class: 'product-form' %}
+        <input type="hidden" name="id" id="ProductVariantId" value="{{ current_variant.id }}">
         
         <div class="form-action-row">
           <div class="quantity-input-box">
-            <button type="button" class="qty-btn" id="QtyMinus">-</button>
+            <button type="button" class="qty-btn" id="QtyMinus" onclick="var q=document.getElementById('ProductQty'); if(parseInt(q.value)>1) q.value=parseInt(q.value)-1;">-</button>
             <input type="number" name="quantity" id="ProductQty" value="1" min="1" max="10" readonly>
-            <button type="button" class="qty-btn" id="QtyPlus">+</button>
+            <button type="button" class="qty-btn" id="QtyPlus" onclick="var q=document.getElementById('ProductQty'); if(parseInt(q.value)<10) q.value=parseInt(q.value)+1;">+</button>
           </div>
 
           <button 
-            type="button" 
+            type="submit" 
+            name="add"
             class="btn btn--primary btn--full btn-quick-add"
-            data-product-title="{{ product.title | default: 'VIMI Signature Oversized Heavyweight Hoodie' }}"
-            data-product-price="{{ product.price | default: 199900 }}"
+            id="ProductAddToCartBtn"
+            data-product-title="{{ product.title | escape }}"
+            data-product-price="{{ product.price | money_without_currency | remove: ',' }}"
+            data-product-image="{{ product.featured_image | image_url: width: 800 }}"
+            data-product-id="{{ current_variant.id }}"
           >
-            ADD TO BAG • ₹1,999
+            ADD TO BAG • {{ product.price | money }}
           </button>
         </div>
 
-        <button type="button" class="btn btn--secondary btn--full" style="margin-top: 10px;" onclick="document.querySelector('.btn-quick-add').click();">
+        <button 
+          type="button" 
+          class="btn btn--secondary btn--full" 
+          style="margin-top: 10px;" 
+          onclick="document.getElementById('ProductAddToCartBtn').click(); setTimeout(() => { const c = document.querySelector('.btn--checkout'); if(c) c.click(); }, 600);"
+        >
           ⚡ BUY NOW WITH CASH ON DELIVERY / UPI
         </button>
-      </form>
+
+        <!-- WhatsApp Inquiry Button -->
+        <a 
+          href="https://wa.me/919999999999?text=Hi%20ViMi%20Team,%20I%20would%20like%20to%20inquire%20about%20{{ product.title | url_encode }}%20({{ shop.url }}{{ product.url }})" 
+          target="_blank" 
+          rel="noopener" 
+          class="btn btn--outline btn--full btn-inquire-whatsapp" 
+          style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; border-color: #2e2e2e; color: #ffffff;"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.072-2.125-.521-1.832-.759-2.999-2.628-3.09-2.75-.088-.124-.725-.967-.725-1.845 0-.878.459-1.309.622-1.488.163-.179.356-.224.475-.224.119 0 .237.001.341.006.11.005.258-.042.404.308.149.358.508 1.239.552 1.329.045.09.075.195.015.313-.059.12-.089.195-.178.299-.089.105-.187.234-.267.314-.09.09-.183.187-.079.366.104.179.463.764.994 1.237.683.609 1.259.798 1.439.888.179.09.284.075.389-.045.105-.12.449-.523.568-.702.12-.18.239-.149.399-.09s1.026.484 1.205.573c.179.09.299.135.343.21.045.075.045.434-.099.839z"/></svg>
+          <span>💬 INQUIRE NOW ON WHATSAPP</span>
+        </a>
+      {% endform %}
 
       <!-- Indian Pincode Delivery Checker Widget -->
       <div class="pincode-checker-box">
         <label class="pincode-label">Check Delivery to your City/Pincode:</label>
         <div class="pincode-input-group">
-          <input type="text" id="PincodeInput" placeholder="Enter 6-digit Pincode (e.g. 110001, 400001)" maxlength="6">
+          <input type="text" id="PincodeInput" placeholder="Enter 6-digit PIN (e.g. 110001, 400001)" maxlength="6">
           <button type="button" class="btn btn--outline" id="PincodeCheckBtn">Check</button>
         </div>
         <p class="pincode-result" id="PincodeResult"></p>
@@ -125,7 +163,7 @@
           <span class="perk-icon">🚚</span>
           <div>
             <strong>Pan-India Free Express Delivery</strong>
-            <span>Standard delivery 2-4 business days across metro cities.</span>
+            <span>Standard delivery 2-4 business days across India.</span>
           </div>
         </div>
         <div class="perk-row">
@@ -169,6 +207,26 @@
 
     </div>
 
+  </div>
+
+  <!-- You May Also Like / Related Products Section -->
+  <div class="product-recommendations-section container" style="margin-top: 80px; padding-top: 40px; border-top: 1px solid #1a1a1a;">
+    <div class="section-header" style="margin-bottom: 24px;">
+      <div class="section-header__tag"><span>CURATED RECOMMENDATIONS</span></div>
+      <h2 class="section-title" style="font-size: 1.8rem;">YOU MAY ALSO LIKE</h2>
+      <p class="section-subtitle" style="color: #888888;">Explore other limited 450 GSM drops from the ViMi Syndicate archive.</p>
+    </div>
+    
+    <div class="products-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 100%;">
+      {%- assign rec_collection = product.collections.first | default: collections.all -%}
+      {%- assign rec_count = 0 -%}
+      {%- for rec_prod in rec_collection.products -%}
+        {%- if rec_prod.id != product.id and rec_count < 4 -%}
+          {% render 'product-card', product: rec_prod %}
+          {%- assign rec_count = rec_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
   </div>
 </section>
 
