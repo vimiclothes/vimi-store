@@ -6,215 +6,263 @@
 <section class="section-main-product" id="MainProductSection">
   <div class="container product-page-container">
     
-    <!-- Product Gallery -->
-    <div class="product-gallery">
-      <div class="gallery-main-image">
-        {%- if product.featured_image -%}
-          <img 
-            src="{{ featured_media | image_url: width: 1200 }}" 
-            alt="{{ featured_media.alt | default: product.title | escape }}" 
-            id="ProductMainImage" 
-            class="main-img"
-            width="1200"
-            height="1500"
-          >
-        {%- else -%}
-          {{ 'product-1' | placeholder_svg_tag: 'main-img placeholder-svg' }}
+    <!-- Breadcrumbs -->
+    <nav class="product-breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span class="bc-sep">/</span>
+      <a href="{{ routes.all_products_collection_url }}">Catalog</a>
+      <span class="bc-sep">/</span>
+      <span class="bc-current">{{ product.title }}</span>
+    </nav>
+
+    <div class="product-main-grid">
+      <!-- Left Column: Interactive Image Gallery with Shift Buttons & Zoom -->
+      <div class="product-gallery" id="ProductGallery">
+        
+        <div class="gallery-main-wrapper" id="GalleryMainWrapper">
+          <span class="gallery-badge">450 GSM HEAVYWEIGHT</span>
+          
+          <!-- Zoom Trigger Button -->
+          <button type="button" class="gallery-zoom-trigger" id="GalleryZoomBtn" aria-label="Open Fullscreen Zoom" title="Click to inspect details">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+            <span>Zoom</span>
+          </button>
+
+          <!-- Left / Right Shift Arrows -->
+          {%- if product.images.size > 1 -%}
+            <button type="button" class="gallery-arrow gallery-arrow--prev" id="GalleryArrowPrev" aria-label="Previous Image">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="gallery-arrow gallery-arrow--next" id="GalleryArrowNext" aria-label="Next Image">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          {%- endif -%}
+
+          <!-- Main Zoomable Image -->
+          <div class="gallery-image-zoom-box" id="GalleryZoomBox">
+            {%- if product.featured_image -%}
+              <img 
+                src="{{ featured_media | image_url: width: 1400 }}" 
+                alt="{{ featured_media.alt | default: product.title | escape }}" 
+                id="ProductMainImage" 
+                class="gallery-main-img"
+                width="1400"
+                height="1750"
+                data-zoom-src="{{ featured_media | image_url: width: 2000 }}"
+              >
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'gallery-main-img placeholder-svg' }}
+            {%- endif -%}
+          </div>
+
+          <!-- Slide Counter -->
+          {%- if product.images.size > 1 -%}
+            <div class="gallery-counter" id="GalleryCounter">01 / 0{{ product.images.size }}</div>
+          {%- endif -%}
+        </div>
+
+        <!-- Thumbnails Row -->
+        {%- if product.images.size > 1 -%}
+          <div class="gallery-thumbnails" id="GalleryThumbnails">
+            {%- for image in product.images -%}
+              <button 
+                type="button" 
+                class="gallery-thumb-btn {% if forloop.first %}active{% endif %}"
+                data-index="{{ forloop.index0 }}"
+                data-src="{{ image | image_url: width: 1400 }}"
+                data-zoom-src="{{ image | image_url: width: 2000 }}"
+                aria-label="View Image {{ forloop.index }}"
+              >
+                <img src="{{ image | image_url: width: 180 }}" alt="{{ product.title | escape }}" loading="lazy" width="80" height="100">
+              </button>
+            {%- endfor -%}
+          </div>
         {%- endif -%}
       </div>
 
-      {%- if product.images.size > 1 -%}
-        <div class="gallery-thumbnails" style="display: flex; gap: 10px; margin-top: 14px; overflow-x: auto; padding-bottom: 6px;">
-          {%- for image in product.images -%}
-            <button 
-              type="button" 
-              class="gallery-thumb-btn {% if forloop.first %}active{% endif %}"
-              style="border: 1px solid #333; background: #111; border-radius: 6px; padding: 0; cursor: pointer; flex-shrink: 0; overflow: hidden; width: 68px; height: 85px;"
-              onclick="document.getElementById('ProductMainImage').src='{{ image | image_url: width: 1200 }}'; document.querySelectorAll('.gallery-thumb-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');"
-            >
-              <img src="{{ image | image_url: width: 150 }}" alt="{{ product.title | escape }}" style="width: 100%; height: 100%; object-fit: cover;">
+      <!-- Right Column: Sticky Product Purchase Details -->
+      <div class="product-info-panel" id="ProductInfoPanel">
+        
+        <div class="product-info__badge-row">
+          <span class="badge-tag">HEAVYWEIGHT FRENCH TERRY</span>
+          <span class="badge-stock">⚡ In Stock • Dispatched in 24h</span>
+        </div>
+
+        <h1 class="product-info__title">
+          {{ product.title }}
+        </h1>
+
+        <div class="product-info__rating-row">
+          <div class="stars">
+            {% render 'icon-star' %}
+            {% render 'icon-star' %}
+            {% render 'icon-star' %}
+            {% render 'icon-star' %}
+            {% render 'icon-star' %}
+          </div>
+          <span class="rating-text">4.9 / 5.0 (248 Verified Reviews)</span>
+        </div>
+
+        <div class="product-info__price-box">
+          {% render 'price', product: product %}
+          <span class="tax-tag">Inclusive of all Indian taxes (GST) • Free Express Shipping</span>
+        </div>
+
+        <!-- Size Variant Selector -->
+        <div class="product-info__option-group">
+          <div class="option-header">
+            <label class="option-label">Select Size (Oversized Boxy Silhouette):</label>
+            <button type="button" class="btn-text-link" id="SizeGuideBtn">
+              📏 Size Guide
             </button>
-          {%- endfor -%}
+          </div>
+          
+          <div class="size-swatches" id="SizeSwatches">
+            {%- if product.has_only_default_variant == false -%}
+              {%- for variant in product.variants -%}
+                <button 
+                  type="button" 
+                  class="size-btn {% if variant == current_variant %}active{% endif %}"
+                  data-variant-id="{{ variant.id }}"
+                  data-variant-price="{{ variant.price | money }}"
+                  data-variant-compare="{{ variant.compare_at_price | money }}"
+                  data-variant-title="{{ variant.title }}"
+                >
+                  {{ variant.title }}
+                </button>
+              {%- endfor -%}
+            {%- else -%}
+              <button type="button" class="size-btn">S (38-40")</button>
+              <button type="button" class="size-btn">M (40-42")</button>
+              <button type="button" class="size-btn active">L (42-44")</button>
+              <button type="button" class="size-btn">XL (44-46")</button>
+              <button type="button" class="size-btn">XXL (46-48")</button>
+            {%- endif -%}
+          </div>
         </div>
-      {%- endif -%}
-    </div>
 
-    <!-- Product Purchasing Info -->
-    <div class="product-info-panel">
-      
-      <div class="product-info__badge-row">
-        <span class="badge-tag">HEAVYWEIGHT FRENCH TERRY</span>
-        <span class="badge-stock">⚡ High Demand • Limited Syndicate Drop</span>
-      </div>
+        <!-- Add to Cart & Buy Now Form -->
+        {% form 'product', product, id: 'AddToCartForm', class: 'product-form' %}
+          <input type="hidden" name="id" id="ProductVariantId" value="{{ current_variant.id }}">
+          
+          <div class="form-action-row">
+            <div class="quantity-input-box">
+              <button type="button" class="qty-btn" id="QtyMinus" aria-label="Decrease quantity">−</button>
+              <input type="number" name="quantity" id="ProductQty" value="1" min="1" max="10" readonly aria-label="Quantity">
+              <button type="button" class="qty-btn" id="QtyPlus" aria-label="Increase quantity">+</button>
+            </div>
 
-      <h1 class="product-info__title">
-        {{ product.title }}
-      </h1>
-
-      <div class="product-info__rating-row">
-        <div class="stars">
-          {% render 'icon-star' %}
-          {% render 'icon-star' %}
-          {% render 'icon-star' %}
-          {% render 'icon-star' %}
-          {% render 'icon-star' %}
-        </div>
-        <span class="rating-text">4.9 / 5.0 (248 Verified Reviews)</span>
-      </div>
-
-      <div class="product-info__price-box">
-        {% render 'price', product: product %}
-        <span class="tax-tag">Inclusive of all Indian taxes (GST)</span>
-      </div>
-
-      <!-- Size Selector -->
-      <div class="product-info__option-group">
-        <div class="option-header">
-          <label class="option-label">Select Size (Oversized Boxy Fit):</label>
-          <button type="button" class="btn-text-link" onclick="alert('ViMi SIZE GUIDE (INCHES):\n\nS: Chest 42 | Length 27\nM: Chest 44 | Length 28\nL: Chest 46 | Length 29\nXL: Chest 48 | Length 30\nXXL: Chest 50 | Length 31\n\n*Note: Naturally oversized drop shoulders. Choose your regular size.');">
-            📏 Size Guide
-          </button>
-        </div>
-        
-        <div class="size-swatches" id="SizeSwatches">
-          {%- if product.has_only_default_variant == false -%}
-            {%- for variant in product.variants -%}
-              <button 
-                type="button" 
-                class="size-btn {% if variant == current_variant %}active{% endif %}"
-                data-variant-id="{{ variant.id }}"
-                data-variant-price="{{ variant.price | money }}"
-                data-variant-compare="{{ variant.compare_at_price | money }}"
-                onclick="document.getElementById('ProductVariantId').value='{{ variant.id }}'; document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');"
-              >
-                {{ variant.title }}
-              </button>
-            {%- endfor -%}
-          {%- else -%}
-            <button type="button" class="size-btn">S (38-40")</button>
-            <button type="button" class="size-btn">M (40-42")</button>
-            <button type="button" class="size-btn active">L (42-44")</button>
-            <button type="button" class="size-btn">XL (44-46")</button>
-            <button type="button" class="size-btn">XXL (46-48")</button>
-          {%- endif -%}
-        </div>
-      </div>
-
-      <!-- Add to Cart Form -->
-      {% form 'product', product, id: 'AddToCartForm', class: 'product-form' %}
-        <input type="hidden" name="id" id="ProductVariantId" value="{{ current_variant.id }}">
-        
-        <div class="form-action-row">
-          <div class="quantity-input-box">
-            <button type="button" class="qty-btn" id="QtyMinus" onclick="var q=document.getElementById('ProductQty'); if(parseInt(q.value)>1) q.value=parseInt(q.value)-1;">-</button>
-            <input type="number" name="quantity" id="ProductQty" value="1" min="1" max="10" readonly>
-            <button type="button" class="qty-btn" id="QtyPlus" onclick="var q=document.getElementById('ProductQty'); if(parseInt(q.value)<10) q.value=parseInt(q.value)+1;">+</button>
+            <button 
+              type="submit" 
+              name="add"
+              class="btn btn--primary btn--full btn-main-add-to-bag"
+              id="ProductAddToCartBtn"
+              data-product-title="{{ product.title | escape }}"
+              data-product-price="{{ product.price | money_without_currency | remove: ',' }}"
+              data-product-image="{{ product.featured_image | image_url: width: 800 }}"
+              data-product-id="{{ current_variant.id }}"
+            >
+              <span>ADD TO BAG • <span id="AddToCartPriceText">{{ product.price | money }}</span></span>
+            </button>
           </div>
 
           <button 
-            type="submit" 
-            name="add"
-            class="btn btn--primary btn--full btn-quick-add"
-            id="ProductAddToCartBtn"
-            data-product-title="{{ product.title | escape }}"
-            data-product-price="{{ product.price | money_without_currency | remove: ',' }}"
-            data-product-image="{{ product.featured_image | image_url: width: 800 }}"
-            data-product-id="{{ current_variant.id }}"
+            type="button" 
+            class="btn btn--secondary btn--full btn-buy-now-cod" 
+            id="ProductBuyNowBtn"
           >
-            ADD TO BAG • {{ product.price | money }}
+            ⚡ BUY NOW WITH CASH ON DELIVERY / UPI
           </button>
+
+          <!-- WhatsApp Direct Inquiry Button -->
+          <a 
+            href="https://wa.me/919999999999?text=Hi%20ViMi%20Team,%20I%20would%20like%20to%20inquire%20about%20{{ product.title | url_encode }}%20({{ shop.url }}{{ product.url }})" 
+            target="_blank" 
+            rel="noopener" 
+            class="btn btn--outline btn--full btn-inquire-whatsapp" 
+            id="ProductInquireBtn"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.072-2.125-.521-1.832-.759-2.999-2.628-3.09-2.75-.088-.124-.725-.967-.725-1.845 0-.878.459-1.309.622-1.488.163-.179.356-.224.475-.224.119 0 .237.001.341.006.11.005.258-.042.404.308.149.358.508 1.239.552 1.329.045.09.075.195.015.313-.059.12-.089.195-.178.299-.089.105-.187.234-.267.314-.09.09-.183.187-.079.366.104.179.463.764.994 1.237.683.609 1.259.798 1.439.888.179.09.284.075.389-.045.105-.12.449-.523.568-.702.12-.18.239-.149.399-.09s1.026.484 1.205.573c.179.09.299.135.343.21.045.075.045.434-.099.839z"/></svg>
+            <span>💬 INQUIRE NOW ON WHATSAPP</span>
+          </a>
+        {% endform %}
+
+        <!-- Indian Pincode Delivery Estimator -->
+        <div class="pincode-checker-box">
+          <label class="pincode-label" for="PincodeInput">Check Estimated Delivery by Pincode:</label>
+          <div class="pincode-input-group">
+            <input type="text" id="PincodeInput" placeholder="Enter 6-digit PIN (e.g. 110001, 400001)" maxlength="6">
+            <button type="button" class="btn btn--outline" id="PincodeCheckBtn">CHECK</button>
+          </div>
+          <p class="pincode-result" id="PincodeResult"></p>
         </div>
 
-        <button 
-          type="button" 
-          class="btn btn--secondary btn--full" 
-          style="margin-top: 10px;" 
-          onclick="document.getElementById('ProductAddToCartBtn').click(); setTimeout(() => { const c = document.querySelector('.btn--checkout'); if(c) c.click(); }, 600);"
-        >
-          ⚡ BUY NOW WITH CASH ON DELIVERY / UPI
-        </button>
-
-        <!-- WhatsApp Inquiry Button -->
-        <a 
-          href="https://wa.me/919999999999?text=Hi%20ViMi%20Team,%20I%20would%20like%20to%20inquire%20about%20{{ product.title | url_encode }}%20({{ shop.url }}{{ product.url }})" 
-          target="_blank" 
-          rel="noopener" 
-          class="btn btn--outline btn--full btn-inquire-whatsapp" 
-          style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; border-color: #2e2e2e; color: #ffffff;"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.072-2.125-.521-1.832-.759-2.999-2.628-3.09-2.75-.088-.124-.725-.967-.725-1.845 0-.878.459-1.309.622-1.488.163-.179.356-.224.475-.224.119 0 .237.001.341.006.11.005.258-.042.404.308.149.358.508 1.239.552 1.329.045.09.075.195.015.313-.059.12-.089.195-.178.299-.089.105-.187.234-.267.314-.09.09-.183.187-.079.366.104.179.463.764.994 1.237.683.609 1.259.798 1.439.888.179.09.284.075.389-.045.105-.12.449-.523.568-.702.12-.18.239-.149.399-.09s1.026.484 1.205.573c.179.09.299.135.343.21.045.075.045.434-.099.839z"/></svg>
-          <span>💬 INQUIRE NOW ON WHATSAPP</span>
-        </a>
-      {% endform %}
-
-      <!-- Indian Pincode Delivery Checker Widget -->
-      <div class="pincode-checker-box">
-        <label class="pincode-label">Check Delivery to your City/Pincode:</label>
-        <div class="pincode-input-group">
-          <input type="text" id="PincodeInput" placeholder="Enter 6-digit PIN (e.g. 110001, 400001)" maxlength="6">
-          <button type="button" class="btn btn--outline" id="PincodeCheckBtn">Check</button>
+        <!-- Trust Badges List -->
+        <div class="product-perks-list">
+          <div class="perk-row">
+            <span class="perk-icon">🚚</span>
+            <div>
+              <strong>Pan-India Free Express Delivery</strong>
+              <span>Dispatched within 24 hours. Metro delivery in 2–4 business days.</span>
+            </div>
+          </div>
+          <div class="perk-row">
+            <span class="perk-icon">💵</span>
+            <div>
+              <strong>Cash on Delivery (COD) Supported</strong>
+              <span>Pay securely at your doorstep via Cash or any UPI App (GPay/PhonePe).</span>
+            </div>
+          </div>
+          <div class="perk-row">
+            <span class="perk-icon">🔄</span>
+            <div>
+              <strong>7-Day Doorstep Size Exchange</strong>
+              <span>Hassle-free reverse courier pickup directly from your doorstep.</span>
+            </div>
+          </div>
         </div>
-        <p class="pincode-result" id="PincodeResult"></p>
+
+        <!-- Specifications & Care Accordions -->
+        <div class="product-accordions">
+          <details class="accordion-item" open>
+            <summary class="accordion-summary">
+              <span>Fabric & Architectural Specs</span>
+              <span class="acc-icon">+</span>
+            </summary>
+            <div class="accordion-content">
+              <ul>
+                <li><strong>Material:</strong> 100% Combed Compact Cotton (Loopback French Terry)</li>
+                <li><strong>Fabric Density:</strong> 450 GSM Heavyweight (Zero Flimsiness)</li>
+                <li><strong>Cut & Fit:</strong> 4-inch drop-shoulder relaxed boxy streetwear drape</li>
+                <li><strong>Hood:</strong> Self-supporting double-layer cotton (stands upright structurally)</li>
+                <li><strong>Finishing:</strong> Pre-shrunk and bio-washed for cloud-like touch without lint</li>
+                <li><strong>Origin:</strong> Knitted, dyed, and crafted in India</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="accordion-item">
+            <summary class="accordion-summary">
+              <span>Wash & Care Discipline</span>
+              <span class="acc-icon">+</span>
+            </summary>
+            <div class="accordion-content">
+              <p>To preserve deep monochrome dye and heavyweight structure: Machine wash cold inside out with like colors. Do not bleach. Air dry in shade or tumble dry on low heat. Warm iron on reverse side, never iron directly on puff prints or graphics.</p>
+            </div>
+          </details>
+        </div>
+
       </div>
-
-      <!-- Feature Badges -->
-      <div class="product-perks-list">
-        <div class="perk-row">
-          <span class="perk-icon">🚚</span>
-          <div>
-            <strong>Pan-India Free Express Delivery</strong>
-            <span>Standard delivery 2-4 business days across India.</span>
-          </div>
-        </div>
-        <div class="perk-row">
-          <span class="perk-icon">💵</span>
-          <div>
-            <strong>Cash on Delivery (COD) Supported</strong>
-            <span>Pay on doorstep via Cash or any UPI App (GPay/PhonePe).</span>
-          </div>
-        </div>
-        <div class="perk-row">
-          <span class="perk-icon">🔄</span>
-          <div>
-            <strong>7 Days Doorstep Size Exchange</strong>
-            <span>Easy reverse pickup from your doorstep if size doesn't fit.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Accordion Specifications -->
-      <div class="product-accordions">
-        <details class="accordion-item" open>
-          <summary class="accordion-summary">Fabric & Specifications</summary>
-          <div class="accordion-content">
-            <ul>
-              <li><strong>Fabric:</strong> 100% Combed Compact Cotton (Loopback French Terry)</li>
-              <li><strong>Fabric Density:</strong> 450 GSM Heavyweight</li>
-              <li><strong>Fit:</strong> Drop-shoulder boxy silhouette (Modern Streetwear)</li>
-              <li><strong>Hood:</strong> Double-layered self-fabric hood structure</li>
-              <li><strong>Origin:</strong> Meticulously knitted and stitched in India</li>
-            </ul>
-          </div>
-        </details>
-
-        <details class="accordion-item">
-          <summary class="accordion-summary">Wash & Care Instructions</summary>
-          <div class="accordion-content">
-            <p>To preserve the heavy drape and deep dye: Wash cold inside out with similar colors. Do not bleach or tumble dry on high heat. Warm iron on reverse side, avoid ironing directly on puff or screen prints.</p>
-          </div>
-        </details>
-      </div>
-
     </div>
 
   </div>
 
-  <!-- You May Also Like / Related Products Section -->
-  <div class="product-recommendations-section container" style="margin-top: 80px; padding-top: 40px; border-top: 1px solid #1a1a1a;">
-    <div class="section-header" style="margin-bottom: 24px;">
+  <!-- You May Also Like / Curated Recommendations (Single, Non-Duplicated) -->
+  <div class="product-recommendations-section container">
+    <div class="section-header">
       <div class="section-header__tag"><span>CURATED RECOMMENDATIONS</span></div>
-      <h2 class="section-title" style="font-size: 1.8rem;">YOU MAY ALSO LIKE</h2>
-      <p class="section-subtitle" style="color: #888888;">Explore other limited 450 GSM drops from the ViMi Syndicate archive.</p>
+      <h2 class="section-title">YOU MAY ALSO LIKE</h2>
+      <p class="section-subtitle">Explore more limited 450 GSM drops from the ViMi Syndicate archive.</p>
     </div>
     
     <div class="products-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 100%;">
@@ -229,6 +277,165 @@
     </div>
   </div>
 </section>
+
+<!-- Fullscreen Image Zoom / Lightbox Modal -->
+<div id="GalleryLightboxModal" class="gallery-lightbox" aria-hidden="true" role="dialog" aria-modal="true" style="display: none;">
+  <div class="lightbox-overlay" id="LightboxOverlay"></div>
+  <div class="lightbox-dialog">
+    <button type="button" class="lightbox-close" id="LightboxClose" aria-label="Close Zoom">✕</button>
+    <img src="" alt="ViMi High Res Detail" id="LightboxImage" class="lightbox-img">
+    <div class="lightbox-caption" id="LightboxCaption">{{ product.title }} • 450 GSM Texture Detail</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Gallery slider logic
+  const thumbs = document.querySelectorAll('.gallery-thumb-btn');
+  const mainImg = document.getElementById('ProductMainImage');
+  const prevBtn = document.getElementById('GalleryArrowPrev');
+  const nextBtn = document.getElementById('GalleryArrowNext');
+  const counter = document.getElementById('GalleryCounter');
+  const zoomBtn = document.getElementById('GalleryZoomBtn');
+  const lightbox = document.getElementById('GalleryLightboxModal');
+  const lightboxImg = document.getElementById('LightboxImage');
+  const lightboxClose = document.getElementById('LightboxClose');
+  const lightboxOverlay = document.getElementById('LightboxOverlay');
+
+  let currentIndex = 0;
+  const imageSources = [];
+
+  thumbs.forEach((th, idx) => {
+    imageSources.push({
+      src: th.dataset.src,
+      zoomSrc: th.dataset.zoomSrc
+    });
+
+    th.addEventListener('click', () => {
+      setGallerySlide(idx);
+    });
+  });
+
+  function setGallerySlide(idx) {
+    if (idx < 0) idx = imageSources.length - 1;
+    if (idx >= imageSources.length) idx = 0;
+    currentIndex = idx;
+
+    if (imageSources[currentIndex] && mainImg) {
+      mainImg.src = imageSources[currentIndex].src;
+      mainImg.dataset.zoomSrc = imageSources[currentIndex].zoomSrc;
+    }
+
+    thumbs.forEach((b, k) => {
+      b.classList.toggle('active', k === currentIndex);
+    });
+
+    if (counter) {
+      counter.textContent = `0${currentIndex + 1} / 0${imageSources.length}`;
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => setGallerySlide(currentIndex - 1));
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => setGallerySlide(currentIndex + 1));
+  }
+
+  // Zoom lightbox
+  function openLightbox() {
+    if (!lightbox || !lightboxImg || !mainImg) return;
+    const highRes = mainImg.dataset.zoomSrc || mainImg.src;
+    lightboxImg.src = highRes;
+    lightbox.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  if (zoomBtn) zoomBtn.addEventListener('click', openLightbox);
+  if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+  if (lightboxOverlay) lightboxOverlay.addEventListener('click', closeLightbox);
+
+  // Variant size selection
+  const sizeBtns = document.querySelectorAll('.size-btn');
+  const variantIdInput = document.getElementById('ProductVariantId');
+  const priceText = document.getElementById('AddToCartPriceText');
+
+  sizeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      sizeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (btn.dataset.variantId && variantIdInput) {
+        variantIdInput.value = btn.dataset.variantId;
+      }
+      if (btn.dataset.variantPrice && priceText) {
+        priceText.textContent = btn.dataset.variantPrice;
+      }
+    });
+  });
+
+  // Quantity stepper
+  const qtyInput = document.getElementById('ProductQty');
+  const qtyMinus = document.getElementById('QtyMinus');
+  const qtyPlus = document.getElementById('QtyPlus');
+
+  if (qtyMinus && qtyPlus && qtyInput) {
+    qtyMinus.addEventListener('click', () => {
+      let v = parseInt(qtyInput.value) || 1;
+      if (v > 1) qtyInput.value = v - 1;
+    });
+    qtyPlus.addEventListener('click', () => {
+      let v = parseInt(qtyInput.value) || 1;
+      if (v < 10) qtyInput.value = v + 1;
+    });
+  }
+
+  // Buy Now Button (Add to cart & trigger checkout)
+  const buyNowBtn = document.getElementById('ProductBuyNowBtn');
+  const addBtn = document.getElementById('ProductAddToCartBtn');
+  if (buyNowBtn && addBtn) {
+    buyNowBtn.addEventListener('click', () => {
+      addBtn.click();
+      setTimeout(() => {
+        const checkoutBtn = document.querySelector('.btn--checkout');
+        if (checkoutBtn) checkoutBtn.click();
+      }, 500);
+    });
+  }
+
+  // Pincode delivery estimator
+  const pinInput = document.getElementById('PincodeInput');
+  const pinBtn = document.getElementById('PincodeCheckBtn');
+  const pinResult = document.getElementById('PincodeResult');
+
+  if (pinBtn && pinInput && pinResult) {
+    pinBtn.addEventListener('click', () => {
+      const pin = pinInput.value.trim();
+      if (!pin || pin.length !== 6 || !/^\d{6}$/.test(pin)) {
+        pinResult.style.color = '#ef4444';
+        pinResult.textContent = 'Please enter a valid 6-digit Indian Pincode.';
+        return;
+      }
+      pinResult.style.color = '#4ade80';
+      pinResult.textContent = `✓ Express Delivery available to Pincode ${pin}! Estimated dispatch in 24h, delivery in 2-4 days.`;
+    });
+  }
+
+  // Size guide link alert
+  const sizeGuideBtn = document.getElementById('SizeGuideBtn');
+  if (sizeGuideBtn) {
+    sizeGuideBtn.addEventListener('click', () => {
+      alert('ViMi OVERSIZED HOODIE FIT GUIDE (INCHES):\n\nS: Chest 42 | Length 27 | Shoulder 21\nM: Chest 44 | Length 28 | Shoulder 22\nL: Chest 46 | Length 29 | Shoulder 23\nXL: Chest 48 | Length 30 | Shoulder 24\nXXL: Chest 50 | Length 31 | Shoulder 25\n\n*All hoodies feature engineered 4-inch drop shoulders for relaxed streetwear drape.');
+    });
+  }
+})();
+</script>
 
 {% schema %}
 {
